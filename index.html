@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>www.stop-arnaque.fr - Expert Cyber</title>
+    <style>
+        :root {
+            --primary: #00235b;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --dark: #1a1a1a;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: var(--dark);
+        }
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px-40px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--primary);
+        }
+        h1 { text-align: center; color: var(--primary); margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 0.9em; }
+        
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: 0.3s;
+            background: #fafafa;
+        }
+        textarea:focus { border-color: var(--primary); outline: none; background: #fff; }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        button {
+            flex: 2;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 16px;
+        }
+        .btn-check { background: var(--primary); color: white; }
+        .btn-clear { background: #bdc3c7; color: var(--dark); flex: 1; }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* Animation d'analyse */
+        #loader {
+            display: none;
+            margin: 20px 0;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        #progress {
+            width: 0%;
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.5s;
+        }
+
+        #resultArea {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .cyber-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: var(--danger);
+            color: white;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .btn-report {
+            display: block;
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--danger);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .tips {
+            margin-top: 40px;
+            font-size: 0.85em;
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛡️ STOP-ARNAQUE.FR</h1>
+    <p class="subtitle">Analyseur de Menaces Numériques Professionnel</p>
+
+    <textarea id="userInput" placeholder="Collez ici le SMS, l'email ou le lien suspect..."></textarea>
+    
+    <div class="button-group">
+        <button class="btn-check" onclick="lancerAnalyse()">LANCER L'EXPERTISE</button>
+        <button class="btn-clear" onclick="effacer()">EFFACER</button>
+    </div>
+
+    <div id="loader"><div id="progress"></div></div>
+
+    <div id="resultArea">
+        <div id="badgeArea"></div>
+        <h2 id="resTitle"></h2>
+        <p id="resDesc"></p>
+        <div id="threatCount" style="font-weight: bold; margin-bottom: 15px;"></div>
+        <a href="https://www.cybermalveillance.gouv.fr/diagnostic" target="_blank" class="btn-report">
+            SIGNALER À LA CYBER-GENDARMERIE
+        </a>
+    </div>
+
+    <div class="tips">
+        <strong>💡 Rappel de sécurité :</strong> La Gendarmerie, les Impôts ou l'Assurance Maladie ne vous demanderont <strong>jamais</strong> vos coordonnées bancaires par SMS.
+    </div>
+</div>
+
+<script>
+    function effacer() {
+        document.getElementById('userInput').value = "";
+        document.getElementById('resultArea').style.display = "none";
+        document.getElementById('loader').style.display = "none";
+    }
+
+    function lancerAnalyse() {
+        const text = document.getElementById('userInput').value.trim().toLowerCase();
+        if(text.length < 5) return alert("Veuillez entrer un message à analyser.");
+
+        // Animation de chargement
+        document.getElementById('resultArea').style.display = "none";
+        document.getElementById('loader').style.display = "block";
+        let prg = document.getElementById('progress');
+        prg.style.width = "0%";
+        
+        let width = 0;
+        let interval = setInterval(() => {
+            if(width >= 100) {
+                clearInterval(interval);
+                afficherResultat(text);
+            } else {
+                width += 10;
+                prg.style.width = width + "%";
+            }
+        }, 100);
+    }
+
+    function afficherResultat(text) {
+        const area = document.getElementById('resultArea');
+        const title = document.getElementById('resTitle');
+        const desc = document.getElementById('resDesc');
+        const badge = document.getElementById('badgeArea');
+        const count = document.getElementById('threatCount');
+
+        area.style.display = "block";
+
+        // Base de données étendue
+        const dangerWords = [
+            "amende", "infraction", "antai", "colis", "chronopost", "ups", "mondial relay",
+            "compte", "suspendu", "bloqué", "cpf", "formation", "netflix", "virement", 
+            "banque", "impôts", "poursuite", "huissier", "identite", "carte vitale", 
+            "ameli", "argent", "cliquez", "vérifier", "http", "https", "bit.ly", "t.co"
+        ];
+
+        let found = [];
+        dangerWords.forEach(word => {
+            if(text.includes(word)) found.push(word);
+        });
+
+        if(found.length > 0) {
+            area.style.backgroundColor = "#fff5f5";
+            badge.innerHTML = '<span class="cyber-badge">⚠️ MENACE DÉTECTÉE</span>';
+            title.innerText = "ALERTE DE SÉCURITÉ";
+            title.style.color = "#c0392b";
+            desc.innerText = "Notre algorithme a détecté des éléments typiques d'une tentative de phishing (hameçonnage).";
+            count.innerText = "Éléments suspects trouvés : " + found.length;
+            count.style.color = "#c0392b";
+        } else {
+            area.style.backgroundColor = "#f0fdf4";
+            badge.innerHTML = '<span class="cyber-badge" style="background:#27ae60">✅ ANALYSE NEUTRE</span>';
+            title.innerText = "AUCUN DANGER ÉVIDENT";
+            title.style.color = "#27ae60";
+            desc.innerText = "Aucun mot-clé malveillant n'a été repéré, mais la prudence reste de mise.";
+            count.innerText = "Éléments suspects trouvés : 0";
+            count.style.color = "#27ae60";
+        }
+    }
+</script>
+
+</body>
+</html>
